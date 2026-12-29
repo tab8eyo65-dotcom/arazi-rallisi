@@ -337,7 +337,7 @@ if(S.cab){const C=S.cab;loft(m,C[0][0],C[C.length-1][0],40,z=>{const[,w,y0,y1]=s
 const bx=(m,x,y,z,sx,sy,sz,col,type,em)=>m.box(x,y,z,sx,sy,sz,0,col,type,em);
 const pair=(m,x,y,z,sx,sy,sz,col,type,em)=>{bx(m,x,y,z,sx,sy,sz,col,type,em);bx(m,-x,y,z,sx,sy,sz,col,type,em)};
 function mirrors(m,x,y,z){for(const s of[-1,1]){bx(m,s*x,y,z,.22,.04,.07,BLACK,6);bx(m,s*(x+.16),y+.05,z,.2,.13,.16,PAINT,4);bx(m,s*(x+.16),y+.05,z-.085,.16,.09,.02,CHROME,5)}}
-function exhaust(m,x,y,z){for(const s of[-1,1]){bx(m,s*x,y,z,.19,.12,.12,CHROME,4);bx(m,s*x,y,z-.065,.13,.07,.02,BLACK,6)}}
+function exhaust(m,x,y,z){(m.pipes||(m.pipes=[])).push([x,y,z-.09],[-x,y,z-.09]);for(const s of[-1,1]){bx(m,s*x,y,z,.19,.12,.12,CHROME,4);bx(m,s*x,y,z-.065,.13,.07,.02,BLACK,6)}}
 function wing(m,y,z,w,col,type){bx(m,0,y,z,w,.05,.4,col,type);bx(m,0,y+.04,z-.19,w,.05,.04,BLACK,6);pair(m,w/2,y-.03,z,.04,.24,.46,BLACK,6);pair(m,w*.28,y-.2,z+.05,.06,.38,.12,BLACK,6)}
 
 /* a square tube between two points */
@@ -459,7 +459,8 @@ bx(m,.08,R*.3,-R*.3,.05,R*.22,R*.3,[.85,.03,.02],6);
 for(let k=0;k<spokes;k++){const a=k/spokes*6.2832,V=(x,r,o)=>[[x,Math.sin(a+o)*r,Math.cos(a+o)*r],[1,0,0]],q=[V(.17,.08,-.45),V(.155,R*.63,-.085),V(.155,R*.63,.085),V(.17,.08,.45)];
  stri(m,q[0],q[1],q[2],CHROME,4.25);stri(m,q[0],q[2],q[3],CHROME,4.25)}
 ring([[.16,.11],[.2,.07],[.21,.005]],CHROME,4.25);return m}
-for(const M of MODELS){const m=Mesh();body(m,{...M.S,R:M.R,axles:M.axles});M.extra(m);M.g=upload(m);M.wheel=upload(wheelMesh(M.rim,M.R));
+for(const M of MODELS){const m=Mesh();body(m,{...M.S,R:M.R,axles:M.axles});M.extra(m);M.g=upload(m);
+ {let back=0;for(let i=2;i<m.d.length;i+=11)back=Math.min(back,m.d[i]);M.pipes=m.pipes||[[.42,M.R+.08,back],[-.42,M.R+.08,back]]}M.wheel=upload(wheelMesh(M.rim,M.R));
  if(M.name==='Devriye'){const lamp=(x,col,type,em)=>{const l=Mesh();bx(l,x,1.75,-.3,.46,.13,.28,col,type,em);return upload(l)};
   M.bar=[[lamp(-.36,[1,.02,.02],3,9),lamp(-.36,[.22,.02,.02],8)],[lamp(.36,[.03,.15,1],3,9),lamp(.36,[.02,.04,.2],8)]]}}
 const COLORS=[[.01,.22,.85],[.72,.012,.02],[.95,.48,.0],[.01,.42,.16],[.34,.02,.62],[.72,.74,.78],[.015,.015,.02]];
@@ -622,6 +623,24 @@ const mudVS=`layout(location=0) in vec4 P;uniform mat4 VP;uniform float sc;out f
 const mudFS=`in float a;uniform sampler2D tD;uniform vec2 res;out vec4 o;uniform vec3 mcol;void main(){if(gl_FragCoord.z>texture(tD,gl_FragCoord.xy/res).r)discard;float r=length(gl_PointCoord-.5);if(r>.5)discard;o=vec4(mcol,a*.8*smoothstep(.5,.2,r));}`;
 const P={mud:prog(mudVS,mudFS),g:prog(gVS,gFS),s:prog(sVS,sFS),ao:prog(QUAD,aoFS),light:prog(QUAD,lightFS),ssr:prog(QUAD,ssrFS),fog:prog(QUAD,fogFS),comp:prog(QUAD,compFS),rain:prog(rainVS,rainFS),down:prog(QUAD,downFS),up:prog(QUAD,upFS),fin:prog(QUAD,finFS)};
 
+const flameVS=`layout(location=0) in vec3 P;uniform mat4 VP,model;uniform float time,power,seed;out float t,side;out vec3 q;
+void main(){t=P.z;float fl=.8+.2*sin(time*47.+seed)*sin(time*71.+seed*3.),w=1.+.22*sin(P.z*23.-time*60.+P.x*5.+seed)*t;
+ vec3 p=vec3(P.xy*w*(.6+.4*power),-P.z*1.5*power*fl);side=abs(P.x);q=p;gl_Position=VP*model*vec4(p,1);}`;
+const flameFS=`in float t;in vec3 q;uniform sampler2D tD;uniform vec2 res;uniform float core,power;out vec4 o;
+void main(){if(gl_FragCoord.z>texture(tD,gl_FragCoord.xy/res).r)discard;
+ vec3 c=core>.5?mix(vec3(2.2,3.2,6.),vec3(.2,.6,3.),t):mix(mix(vec3(6.,3.2,.7),vec3(4.,.9,.05),smoothstep(0.,.45,t)),vec3(1.2,.06,0.),smoothstep(.45,1.,t));
+ o=vec4(c*pow(1.-t,1.3)*power*(core>.5?.75:.55),1);}`;
+const flameP=prog(flameVS,flameFS),flameVAO=gl.createVertexArray();let flameN=0;
+{const v=[],ring=(z,r,k)=>[Math.cos(k/10*6.2832)*r,Math.sin(k/10*6.2832)*r,z],prof=[[0,.075],[.12,.14],[.35,.13],[.65,.085],[1,.004]];
+ for(let i=0;i<prof.length-1;i++)for(let k=0;k<10;k++){const[z0,r0]=prof[i],[z1,r1]=prof[i+1],a=ring(z0,r0,k),b=ring(z0,r0,k+1),c=ring(z1,r1,k+1),d=ring(z1,r1,k);v.push(...a,...b,...c,...a,...c,...d)}
+ gl.bindVertexArray(flameVAO);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);flameN=v.length/3;gl.bindVertexArray(null)}
+let flame=0;
+function drawFlames(VP,dt){const c=cars[0],on=state!=='menu'&&c.boost;flame+=((on?1:0)-flame)*Math.min(1,dt*(on?14:9));if(flame<.03)return;
+ const p=flameP,m=bodyModel(c);gl.useProgram(p.p);bind(p,{tD:R.g.d});gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.bindVertexArray(flameVAO);
+ gl.uniformMatrix4fv(p.u('VP'),false,VP);gl.uniform2f(p.u('res'),W,H);gl.uniform1f(p.u('time'),time%100);gl.uniform1f(p.u('power'),flame);
+ MODELS[c.m].pipes.forEach(([x,y,z],i)=>{for(const core of[0,1]){const k=core?.5:1,n=new Float32Array([k,0,0,0,0,k,0,0,0,0,core?.55:1,0,x,y,z,1]);gl.uniformMatrix4fv(p.u('model'),false,mul(m,n));gl.uniform1f(p.u('core'),core);gl.uniform1f(p.u('seed'),i*2.7);gl.drawArrays(gl.TRIANGLES,0,flameN)}});
+ gl.disable(gl.BLEND);gl.bindVertexArray(null)}
+
 /* ---------- render targets ---------- */
 function tex(w,h,fmt,filter){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,fmt,w,h);
 for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,filter],[gl.TEXTURE_MAG_FILTER,filter],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t}
@@ -658,7 +677,7 @@ $('fxb').onclick=()=>{openSettings(false);const s=$('fx').style,o=s.display!=='g
 let cars=[],state='menu',timer=0,raceT=0,lapStart=0,best=0;
 const bestKey=()=>MAP.id==='orman'?'gyg-best':'gyg-best-'+MAP.id;
 try{best=+localStorage.getItem(bestKey())||0}catch(e){}
-function reset(){cars=[0,1,2,3,4,5].map(i=>{const m=(pick.m+i*3)%MODELS.length,col=i&&MODELS[m].paint||COLORS[(pick.c+i)%COLORS.length];const idx=N-6-(i===0?5:i-1)*5,o=i%2?-3:3,p=at(idx,o,0);return{x:p[0],z:p[2],y:height(p[0],p[2]),vy:0,air:0,pitch:0,roll:0,h:T[idx].h,vx:0,vz:0,i:idx,total:idx-N,col,m,spin:0,off:o,skill:.9+i*.02,done:0,steer:0}});raceT=0;lapStart=0;nitro=1;for(const c of cars)pose(c,0,0)}
+function reset(){cars=[0,1,2,3,4,5].map(i=>{const m=(pick.m+i*3)%MODELS.length,col=i&&MODELS[m].paint||COLORS[(pick.c+i)%COLORS.length];const idx=N-6-(i===0?5:i-1)*5,o=i%2?-3:3,p=at(idx,o,0);return{x:p[0],z:p[2],y:height(p[0],p[2]),vy:0,air:0,pitch:0,roll:0,h:T[idx].h,vx:0,vz:0,i:idx,total:idx-N,col,m,spin:0,off:o,skill:.9+i*.02,done:0,steer:0}});raceT=0;lapStart=0;nitro=1;for(const c of cars){c.lr=c.lp=c.lvr=c.lvp=c.jit=c.yr=c.thr=c.pf=c.boost=0;pose(c,0,0)}}
 let nitro=1;
 const keys={},K={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'g',KeyW:'g',ArrowDown:'b',KeyS:'b',Space:'n',ShiftLeft:'n'};
 addEventListener('keydown',e=>{if(K[e.code]){keys[K[e.code]]=1;e.preventDefault()}if(e.code==='KeyR')respawn()});
@@ -694,7 +713,7 @@ function sound(){try{if(!au){const a=new (window.AudioContext||window.webkitAudi
  const eg=gain(0,sfx),ef=filt('lowpass',500,eg),o=osc('sawtooth',ef),o2=osc('square',ef),o3=osc('sawtooth',ef);
  const noise=a.createBuffer(1,a.sampleRate,a.sampleRate),d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const loopNoise=(type,f)=>{const g=gain(0,sfx),n=a.createBufferSource();n.buffer=noise;n.loop=true;n.connect(filt(type,f,g));n.start();return g};
- au={a,o,o2,o3,f:ef,g:eg,sfx,music,noise,wind:loopNoise('lowpass',700),skid:loopNoise('bandpass',1800),step:0,next:a.currentTime+.1};volumes();setInterval(playMusic,60)}au.a.resume()}catch(e){}}
+ au={a,o,o2,o3,f:ef,g:eg,sfx,music,noise,wind:loopNoise('lowpass',700),skid:loopNoise('bandpass',1800),nos:loopNoise('bandpass',520),step:0,next:a.currentTime+.1};volumes();setInterval(playMusic,60)}au.a.resume()}catch(e){}}
 /* an original 4-bar loop: drums, bass and arpeggio */
 function playMusic(){if(!au||au.a.state!=='running'||!CFG.music)return;const a=au.a,S=60/126/4;if(au.next<a.currentTime-.3)au.next=a.currentTime+.05;
  const tone=(type,f,t,len,vol,cut)=>{const o=a.createOscillator(),g=a.createGain(),l=a.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(f,t);l.type='lowpass';l.frequency.value=cut;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(l);l.connect(g);g.connect(au.music);o.start(t);o.stop(t+len);return o};
@@ -710,7 +729,7 @@ addEventListener('pointerdown',()=>sound(),{once:true});
 function engine(){if(!au)return;const c=cars[0],v=Math.hypot(c.vx,c.vz),t=au.a.currentTime,on=(state==='race'||state==='count')&&!paused,set=(p,x,k)=>p.setTargetAtTime(x,t,k||.05);
  const gear=Math.min(4,v/13|0),rev=Math.min(1,(v-gear*13)/13),gas=keys.g?1:0,hz=46+(gear?38+rev*62:rev*100)+gear*7+(state==='count'&&gas?60:0);
  set(au.o.frequency,hz);set(au.o2.frequency,hz*.5);set(au.o3.frequency,hz*1.505);set(au.f.frequency,260+hz*3+gas*500,.1);set(au.g.gain,on?.022+gas*.018:0,.1);
- const side=Math.abs(c.vx*Math.cos(c.h)-c.vz*Math.sin(c.h));set(au.wind.gain,on?Math.min(.09,v*v*.00004):0,.2);set(au.skid.gain,on&&!c.air&&side>3.5?Math.min(.07,(side-3.5)*.012):0,.08)}
+ const side=Math.abs(c.vx*Math.cos(c.h)-c.vz*Math.sin(c.h));set(au.nos.gain,on&&c.boost?.2:0,.07);set(au.wind.gain,on?Math.min(.09,v*v*.00004):0,.2);set(au.skid.gain,on&&!c.air&&side>3.5?Math.min(.07,(side-3.5)*.012):0,.08)}
 let siren=false,wail=null;
 function sirenSound(){const want=!paused&&siren&&!!MODELS[pick.m].bar&&(state==='race'||state==='count');
  if(want&&au&&!wail){const a=au.a,o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain();o.type='square';o.frequency.value=780;l.type='triangle';l.frequency.value=1.3;lg.gain.value=170;l.connect(lg);lg.connect(o.frequency);g.gain.value=.022;o.connect(g);g.connect(au.sfx);o.start();l.start();wail={o,l}}
@@ -733,7 +752,7 @@ function pose(c,dt,f){const M=MODELS[c.m],sn=Math.sin(c.h),cs=Math.cos(c.h),ax=M
  const a=H(ax[1],wx),b=H(ax[1],-wx),d=H(ax[0],wx),e=H(ax[0],-wx),hf=(a+b)/2,hb=(d+e)/2;
  const ground=Math.max(hb-(hf-hb)*ax[0]/(ax[1]-ax[0]),height(c.x,c.z)-.2)+(MAP.road?.035:0),tp=Math.atan2(hf-hb,ax[1]-ax[0]),tr=Math.atan2((a+d-b-e)/2,2*wx);
  if(dt===0){c.y=ground;c.vy=0;c.air=0;c.pitch=tp;c.roll=tr;return}
- const G=MAP.g||15,fall=c.y+(c.vy-G*dt)*dt,stick=!c.air&&c.vy<2.5&&c.y-ground<.22+Math.abs(f)*dt*.7;
+ const G=MAP.g||21,fall=c.y+(c.vy-G*dt)*dt,stick=!c.air&&c.vy<2.5&&c.y-ground<.22+Math.abs(f)*dt*.7;
  if(fall>ground+.04&&!stick){c.air+=dt;c.vy-=G*dt;c.y=fall;const k=Math.min(1,dt*3);c.pitch+=(Math.max(-.3,Math.min(.3,c.vy*.03))-c.pitch)*k;c.roll-=c.roll*k}
  else{if(c.air>.35)impact(c,c.x,c.z,Math.min(14,-c.vy*1.4));const rise=Math.max(-12,Math.min(9,(ground-c.y)/dt));c.vy+=(rise-c.vy)*.6;c.y=ground;c.air=0;const k=Math.min(1,dt*20);c.pitch+=(tp-c.pitch)*k;c.roll+=(tr-c.roll)*k}}
 /* ---------- collisions: each car is three circles along its length ---------- */
@@ -767,13 +786,18 @@ function step(dt){
   if(!racing&&state!=='done'){gas=0;boost=0}
   const offF=sm(9,17,sample(DG,c.x,c.z))*(n===0?(MODELS[c.m].off??1):1),grade=(height(c.x+fx*2,c.z+fz*2)-height(c.x-fx*2,c.z-fz*2))/4;
   if(c.air){gas=0;brake=0;steer*=.25}else{f-=grade*11*dt;f-=f*offF*.45*dt}
-  if(!c.air)f+=(gas*(boost?st[1]+16:st[1])*(1-Math.max(0,f)/(boost?top+18:top))-brake*(f>1?38:10)-f*.12-(gas?0:Math.sign(f)*2.5))*dt;
+  c.thr=n?gas:(c.thr||0)+(gas-(c.thr||0))*Math.min(1,dt*6);c.boost=boost;
+  if(!c.air)f+=(c.thr*(boost?st[1]+16:st[1])*(1-Math.max(0,f)/(boost?top+18:top))-brake*(f>1?38:10)-f*.12-(gas?0:Math.sign(f)*2.5))*dt;
   if(!gas&&!brake&&!c.air&&Math.abs(f)<.9&&Math.abs(grade)<.4)f=0;f=Math.max(-12,f);
-  c.steer+=(steer-c.steer)*Math.min(1,dt*8);
-  c.h+=c.steer*Math.max(-1,Math.min(1,f/9))*(st[2]/(1+Math.abs(f)*.022))*dt;c.spin+=f*dt/MODELS[c.m].R;
-  s*=Math.exp(-(brake&&Math.abs(c.steer)>.3?2.5:6)*dt);
-  const gx=Math.sin(c.h),gz=Math.cos(c.h),k=Math.min(1,dt*7),nvx=gx*f+gz*s,nvz=gz*f-gx*s;c.vx+=(nvx-c.vx)*k;c.vz+=(nvz-c.vz)*k;
+  c.steer+=(steer-c.steer)*Math.min(1,dt*(n?8:Math.abs(steer)>Math.abs(c.steer)?7.5:9));
+  const turn=c.steer*Math.max(-1,Math.min(1,f/9))*(st[2]/(1+Math.abs(f)*.022));c.yr=n?turn:(c.yr||0)+(turn-(c.yr||0))*Math.min(1,dt*(c.air?1.5:13));c.h+=c.yr*dt;c.spin+=f*dt/MODELS[c.m].R;
+  s*=Math.exp(-(brake&&Math.abs(c.steer)>.3?2.2:n?6:5.6)*dt);
+  const gx=Math.sin(c.h),gz=Math.cos(c.h),k=Math.min(1,dt*(n?7:6.7)),nvx=gx*f+gz*s,nvz=gz*f-gx*s;c.vx+=(nvx-c.vx)*k;c.vz+=(nvz-c.vz)*k;
   c.x+=c.vx*dt;c.z+=c.vz*dt;
+  {const acc=(f-(c.pf||0))/Math.max(dt,.001);c.pf=f;const rough=!MAP.road||sample(DG,c.x,c.z)>HW+1;
+   const tr=c.air?0:Math.max(-.075,Math.min(.075,f*((c.yr||0)+(c.w||0)*.4)*.0026)),tp=c.air?0:Math.max(-.055,Math.min(.042,acc*.0022));
+   c.lvr=(c.lvr||0)+((tr-(c.lr||0))*90-(c.lvr||0)*11)*dt;c.lr=(c.lr||0)+c.lvr*dt;c.lvp=(c.lvp||0)+((tp-(c.lp||0))*90-(c.lvp||0)*11)*dt;c.lp=(c.lp||0)+c.lvp*dt;
+   c.jit=rough&&!c.air?(Math.random()-.5)*Math.min(.035,Math.abs(f)*.0009):0}
   c.h+=(c.w||0)*dt;c.w=(c.w||0)*Math.exp(-4.5*dt);hitWorld(c);
   const rr=Math.hypot(c.x,c.z);if(rr>285){c.x*=285/rr;c.z*=285/rr;c.vx*=.9;c.vz*=.9}
   pose(c,dt,f);
@@ -818,27 +842,34 @@ return mul(new Float32Array([k,0,-s,0,0,1,0,0,s,0,k,0,c.x,c.y,c.z,1]),mul(new Fl
 function wheelModel(c,M,side,z){const m=model(c),X=side*M.wx,wy=m[1]*X+m[5]*M.R+m[9]*z+m[13];
  const dy=c.air?0:Math.max(-.3,Math.min(.3,height(m[0]*X+m[4]*M.R+m[8]*z+m[12],m[2]*X+m[6]*M.R+m[10]*z+m[14])+(MAP.road?.035:0)+M.R-wy));const a=z>0?c.steer*.42:0,y=a+(side<0?Math.PI:0),w=M.ww||1,sp=c.spin*side,cy=Math.cos(y),sy=Math.sin(y),cx=Math.cos(sp),sx=Math.sin(sp);
 return mul(m,new Float32Array([cy*w,0,-sy*w,0,sy*sx,cx,cy*sx,0,sy*cx,-sx,cy*cx,0,X,M.R+dy,z,1]))}
-let camH=cars[0].h,prevVP=null,time=0;
+let kick=0,camH=cars[0].h,prevVP=null,time=0;
 function bind(p,list){let u=0;for(const k in list){gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,list[k]);gl.uniform1i(p.u(k),u++)}}
 function target(t){gl.bindFramebuffer(gl.FRAMEBUFFER,t?t.f:null);gl.viewport(0,0,t?t.w:W,t?t.h:H)}
+/* the sprung body moves on its own above the wheels */
+function bodyModel(c){const h=MODELS[c.m].R,p=c.lp||0,r=c.lr||0,cp=Math.cos(p),sp=Math.sin(p),cr=Math.cos(r),sr=Math.sin(r);
+ const T0=y=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,y,0,1]);
+ return mul(model(c),mul(T0(h+(c.jit||0)),mul(new Float32Array([1,0,0,0,0,cp,-sp,0,0,sp,cp,0,0,0,0,1]),mul(new Float32Array([cr,sr,0,0,-sr,cr,0,0,0,0,1,0,0,0,0,1]),T0(-h)))))}
 function scene(p,isG,view){gl.uniformMatrix4fv(p.u('model'),false,I);if(isG)gl.uniform1f(p.u('isPlayer'),0);
  for(const ch of chunks){const dx=ch.x-view[0],dz=ch.z-view[1],d=Math.hypot(dx,dz);if(!ch.always&&(d>view[4]||(d>60&&dx*view[2]+dz*view[3]<d*.3-36)))continue;gl.bindVertexArray(ch.g.vao);gl.drawArrays(gl.TRIANGLES,0,ch.g.n)}
  const draw=(g,mat)=>{gl.bindVertexArray(g.vao);gl.uniformMatrix4fv(p.u('model'),false,mat);gl.drawArrays(gl.TRIANGLES,0,g.n)};
  cars.forEach((c,i)=>{if(i&&state==='menu')return;const M=MODELS[c.m];if(isG){gl.uniform3fv(p.u('paint'),c.col);gl.uniform1f(p.u('isPlayer'),i?0:1)}
-  draw(M.g,model(c));if(M.bar){const on=!i&&siren,ph=(time*5|0)&1;draw(M.bar[0][on&&ph?0:1],model(c));draw(M.bar[1][on&&!ph?0:1],model(c))}for(const z of M.axles)for(const side of[-1,1])draw(M.wheel,wheelModel(c,M,side,z))})}
+  const bm=bodyModel(c);draw(M.g,bm);if(M.bar){const on=!i&&siren,ph=(time*5|0)&1;draw(M.bar[0][on&&ph?0:1],bm);draw(M.bar[1][on&&!ph?0:1],bm)}for(const z of M.axles)for(const side of[-1,1])draw(M.wheel,wheelModel(c,M,side,z))})}
 const LP=new Float32Array(36),LC=new Float32Array(36);
 function render(dt){resize();const F=fast?{...FX,soft:false,ssr:false,fog:false,mb:false}:FX;time+=dt;const c=cars[0],speed=Math.hypot(c.vx,c.vz);
- let d=c.h-camH;d=Math.atan2(Math.sin(d),Math.cos(d));camH+=d*(1-Math.exp(-dt*5));
- const s=Math.sin(camH),k=Math.cos(camH),cam=MODELS[c.m].cam||1,dist=8.2*cam+speed*.015;
- let eye=[c.x-s*dist,c.y+3.7*cam,c.z-k*dist],look=[c.x+s*5,c.y+1*cam,c.z+k*5];eye[1]=Math.max(eye[1],height(eye[0],eye[2])+1.6);
+ let d=c.h-camH;d=Math.atan2(Math.sin(d),Math.cos(d));camH+=d*(1-Math.exp(-dt*4.3));
+ const s=Math.sin(camH),k=Math.cos(camH),cam=MODELS[c.m].cam||1,dist=7.3*cam+speed*.022;
+ kick+=((state!=='menu'&&c.boost?1:0)-kick)*Math.min(1,dt*4);
+ let eye=[c.x-s*dist,c.y+2.75*cam,c.z-k*dist],look=[c.x+s*5,c.y+1.15*cam,c.z+k*5];eye[1]=Math.max(eye[1],height(eye[0],eye[2])+1.4);
+ if(state==='race'&&!paused){const q=Math.max(0,speed-28)*.0009+kick*.035;eye[0]+=(Math.random()-.5)*q;eye[1]+=(Math.random()-.5)*q}
  shake*=Math.exp(-dt*7);eye[0]+=(Math.random()-.5)*shake;eye[1]+=(Math.random()-.5)*shake;
  const inMenu=state==='menu';if(inMenu){const a=c.h+.7+time*.22;eye=[c.x+Math.sin(a)*7*cam,c.y+2.8*cam,c.z+Math.cos(a)*7*cam];look=[c.x,c.y+.3*cam*cam,c.z];eye[1]=Math.max(eye[1],height(eye[0],eye[2])+1.2)}
- const asp=W/H,fy=(inMenu?.82:Math.max(1.0,Math.min(1.45,2*Math.atan(.75/asp))))+speed*.0022;
+ const asp=W/H,fy=(inMenu?.82:Math.max(1.0,Math.min(1.45,2*Math.atan(.75/asp))))+speed*.0034+kick*.13;
  const VP=mul(persp(fy,asp,.5,900),lookAt(eye,look)),IVP=invert(VP);if(!prevVP)prevVP=VP;
  const near=lamps.map(l=>[(l.p[0]-c.x-s*18)**2+(l.p[2]-c.z-k*18)**2,l]).sort((a,b)=>a[0]-b[0]);
  const far=Math.sqrt(near[12][0]);
  for(let i=0;i<12;i++){const l=near[i][1],f=Math.min(1,Math.max(0,(far-Math.sqrt(near[i][0]))/15));LP.set(l.p,i*3);LC.set(l.c.map(v=>v*f*MAP.lampK),i*3)}
  if(siren&&MODELS[c.m].bar){const ph=(time*5|0)&1;LP.set([c.x+(ph?1:-1)*Math.cos(c.h)*1.5,c.y+2.6,c.z-(ph?1:-1)*Math.sin(c.h)*1.5],30);LC.set(ph?[.6,.012,.012]:[.02,.08,.7],30)}
+ if(flame>.05){const b=Math.cos(c.h),a=Math.sin(c.h),f=flame*(.8+.2*Math.random());LP.set([c.x-a*3.1,c.y+.7,c.z-b*3.1],27);LC.set([1.3*f,.42*f,.06*f],27)}
  if(inMenu){LP.set([eye[0]*.7+c.x*.3,c.y+4.5,eye[2]*.7+c.z*.3],33);LC.set([.16,.17,.2],33)}
  const moon=norm(MAP.sun),texel=110/SS,snap=v=>Math.round(v/texel)*texel,fc=[snap(c.x+s*20),Math.round(c.y),snap(c.z+k*20)];
  const SVP=mul(ortho(55,1,250),lookAt([fc[0]+moon[0]*120,fc[1]+moon[1]*120,fc[2]+moon[2]*120],fc));
@@ -857,6 +888,7 @@ function render(dt){resize();const F=fast?{...FX,soft:false,ssr:false,fog:false,
  if(F.ssr)pass(P.ssr,R.ssr,{...G,tC:R.lit.t,tM:R.g.all[2]});
  if(F.fog)pass(P.fog,R.fog,{tD:R.g.d,tS:shadowT.d},u=>{lights(u);gl.uniform1f(u('baseY'),c.y);if(inMenu)gl.uniform3f(u('LC[11]'),0,0,0)});
  pass(P.comp,R.comp,{tC:R.lit.t,tR:R.ssr.t,tF:R.fog.t,tN:R.g.all[1]},u=>{gl.uniform1f(u('useSSR'),+F.ssr);gl.uniform1f(u('useFog'),+F.fog)});
+ drawFlames(VP,dt);
  spray(dt);p=P.mud;gl.useProgram(p.p);bind(p,{tD:R.g.d});gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniformMatrix4fv(p.u('VP'),false,VP);gl.uniform2f(p.u('res'),W,H);gl.uniform1f(p.u('sc'),H*.9);gl.uniform3fv(p.u('mcol'),MAP.mud);
  gl.bindVertexArray(mudVAO);gl.bindBuffer(gl.ARRAY_BUFFER,mudB);gl.bufferSubData(gl.ARRAY_BUFFER,0,mud);gl.drawArrays(gl.POINTS,0,NM);gl.bindVertexArray(null);gl.disable(gl.BLEND);
  if(F.rain){p=P.rain;gl.useProgram(p.p);bind(p,{tD:R.g.d});gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
