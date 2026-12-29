@@ -59,6 +59,16 @@ button.on{background:rgba(0,190,255,.35);border-color:#4fd8ff}
 #right button.pedal svg{display:block}#right button.pedal.on{transform:perspective(200px) rotateX(24deg);filter:drop-shadow(0 0 9px #4fd8ff)}
 #right button.brake{width:84px}#right button.gas{width:60px}
 #sirenb{display:none}#sirenb.on{background:linear-gradient(90deg,#d0102a99,#1040e099);border-color:#fff}
+#set{position:absolute;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(4,8,18,.7)}
+#set .box{width:min(540px,94%);max-height:96%;overflow:auto;background:#0c1224;border:1px solid rgba(140,190,255,.35);border-radius:16px;padding:8px 14px;box-sizing:border-box;text-align:center;touch-action:pan-y}
+#set h2{margin:0 0 4px;font-size:17px}#set .row{display:flex;align-items:center;gap:5px;margin:5px 0}#set .row b{width:116px;text-align:left;font-size:12px}#set .row button{flex:1;padding:8px 2px;font-size:12px}
+#setx{margin-top:3px;padding:8px 40px}
+#wheel{left:calc(16px + var(--sl));bottom:calc(10px + var(--sb));width:150px;height:150px;display:none;touch-action:none;transform-origin:0 100%}
+#root.ctl-wheel #wheel{display:block}#root.ctl-wheel #left,#root.inmenu #wheel{display:none}
+#wheel svg{display:block;pointer-events:none}
+#left{transform-origin:0 100%}#right{transform-origin:100% 100%}
+#left,#right,#wheel{scale:var(--pad,1)}
+#top button{min-width:42px}
 </style>
 </head>
 <body>
@@ -67,8 +77,10 @@ button.on{background:rgba(0,190,255,.35);border-color:#4fd8ff}
 <div class="ui" id="hud"></div>
 <div class="ui" id="speed"><b id="kmh">0</b> km/s<div id="nbar"><i id="nfill"></i></div></div>
 <canvas id="map" width="220" height="220"></canvas>
-<div class="ui" id="top"><button id="sirenb">🚨 SİREN</button><button id="mb">Garaj</button><button id="fxb">Efektler</button></div>
+<div class="ui" id="top"><button id="sirenb" aria-label="Siren">🚨</button><button id="mb">Garaj</button><button id="fxb">Efektler</button><button id="setb" aria-label="Ayarlar">⚙️</button></div>
 <div class="ui" id="fx"></div>
+<div id="set"><div class="box"><h2>Ayarlar</h2><div id="rows"></div><button id="setx">Tamam</button></div></div>
+<div class="ui" id="wheel" aria-label="Direksiyon"><svg viewBox="0 0 150 150" width="150" height="150"><circle cx="75" cy="75" r="64" fill="none" stroke="#1b202b" stroke-width="17"/><circle cx="75" cy="75" r="72" fill="none" stroke="#aeb8ca" stroke-width="2"/><path d="M14 68 L58 66 Q75 58 92 66 L136 68 M75 92 L75 136" fill="none" stroke="#8d96a6" stroke-width="13" stroke-linecap="round"/><circle cx="75" cy="77" r="19" fill="#2a3142" stroke="#cfd6e2" stroke-width="2"/><rect x="69" y="4" width="12" height="15" rx="3" fill="#ff3b4e"/></svg></div>
 <div class="ui pad" id="left"><button data-k="l" aria-label="Sola">◀</button><button data-k="r" aria-label="Sağa">▶</button></div>
 <div class="ui pad" id="right"><button data-k="n">NİTRO</button><button data-k="b" class="pedal brake" aria-label="Fren pedalı"><svg width="84" height="72" viewBox="0 0 84 72" aria-hidden="true"><defs><linearGradient id="m84" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8edf5"/><stop offset=".5" stop-color="#8d96a6"/><stop offset="1" stop-color="#cfd6e2"/></linearGradient></defs><rect x="1" y="1" width="82" height="70" rx="14" fill="url(#m84)" stroke="#444c5c" stroke-width="2"/><rect x="10" y="14" width="64" height="6" rx="3" fill="#20252e"/><rect x="10" y="28" width="64" height="6" rx="3" fill="#20252e"/><rect x="10" y="42" width="64" height="6" rx="3" fill="#20252e"/><circle cx="8" cy="8" r="2.2" fill="#eef"/><circle cx="8" cy="64" r="2.2" fill="#eef"/><circle cx="76" cy="8" r="2.2" fill="#eef"/><circle cx="76" cy="64" r="2.2" fill="#eef"/></svg></button><button data-k="g" class="pedal gas" aria-label="Gaz pedalı"><svg width="60" height="112" viewBox="0 0 60 112" aria-hidden="true"><defs><linearGradient id="m60" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8edf5"/><stop offset=".5" stop-color="#8d96a6"/><stop offset="1" stop-color="#cfd6e2"/></linearGradient></defs><rect x="1" y="1" width="58" height="110" rx="14" fill="url(#m60)" stroke="#444c5c" stroke-width="2"/><rect x="10" y="14" width="40" height="6" rx="3" fill="#20252e"/><rect x="10" y="28" width="40" height="6" rx="3" fill="#20252e"/><rect x="10" y="42" width="40" height="6" rx="3" fill="#20252e"/><rect x="10" y="56" width="40" height="6" rx="3" fill="#20252e"/><rect x="10" y="70" width="40" height="6" rx="3" fill="#20252e"/><rect x="10" y="84" width="40" height="6" rx="3" fill="#20252e"/><circle cx="8" cy="8" r="2.2" fill="#eef"/><circle cx="8" cy="104" r="2.2" fill="#eef"/><circle cx="52" cy="8" r="2.2" fill="#eef"/><circle cx="52" cy="104" r="2.2" fill="#eef"/></svg></button></div>
 <div class="ui" id="count"></div>
@@ -640,7 +652,7 @@ b.onclick=()=>{hiRes=!hiRes;quality=1;d();try{localStorage.setItem('gyg-res',hiR
  NAMES.forEach(([k,label],i)=>{if(HEAVY.includes(k)){const e=$('fx').children[i];e.textContent=(i+1)+'. '+label+(fast?' (120 modunda kapalı)':FX[k]?' ✓':'');e.className=!fast&&FX[k]?'on':''}})};
  NAMES.forEach(([k],i)=>{if(HEAVY.includes(k)){const e=$('fx').children[i],old=e.onclick;e.onclick=()=>{if(fast){fast=false;try{localStorage.setItem('gyg-fast',0)}catch(x){}FX[k]=false}old();d()}}});
  b.onclick=()=>{fast=!fast;quality=1;d();try{localStorage.setItem('gyg-fast',fast?1:0)}catch(e){}};$('fx').appendChild(b);d()}
-$('fxb').onclick=()=>{const s=$('fx').style,o=s.display!=='grid';s.display=o?'grid':'none';$('map').style.display=o?'none':''};
+$('fxb').onclick=()=>{openSettings(false);const s=$('fx').style,o=s.display!=='grid';s.display=o?'grid':'none';$('map').style.display=o?'none':''};
 
 /* ---------- game ---------- */
 let cars=[],state='menu',timer=0,raceT=0,lapStart=0,best=0;
@@ -655,11 +667,53 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 document.querySelectorAll('[data-k]').forEach(b=>{const set=v=>e=>{e.preventDefault();keys[b.dataset.k]=v;b.classList.toggle('on',!!v)};
 b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);set(1)(e)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,set(0));b.addEventListener('contextmenu',e=>e.preventDefault())});
 function respawn(){const c=cars[0],p=T[c.i];c.x=p.x;c.z=p.z;c.h=p.h;c.vx=c.vz=0;c.w=0;pose(c,0,0)}
-let au=null;
-function sound(){try{au=au||(()=>{const a=new AudioContext(),o=a.createOscillator(),o2=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=600;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(a.destination);o.start();o2.start();return{a,o,o2,f,g}})();au.a.resume()}catch(e){}}
+let au=null,paused=false;
+const CFG={ctl:'arrows',sens:1,flip:0,music:2,sfx:2,pad:1};try{Object.assign(CFG,JSON.parse(localStorage.getItem('gyg-set')||'{}'))}catch(e){}
+let wheelV=0,wheelRot=0,wheelLast=null,tiltV=0;
+const steerInput=()=>{const k=(keys.l?1:0)-(keys.r?1:0);return k||(CFG.ctl==='wheel'?wheelV:CFG.ctl==='tilt'?tiltV:0)};
+const LEVEL=[0,.45,1,1.7];
+function volumes(){if(!au)return;au.music.gain.value=.5*LEVEL[CFG.music];au.sfx.gain.value=LEVEL[CFG.sfx]}
+const ROWS=[['ctl','Kontrol',[['arrows','Ok tuşları'],['wheel','Direksiyon'],['tilt','Telefonu yatır']]],['sens','Yatırma hassasiyeti',[[0,'Az'],[1,'Orta'],[2,'Çok']]],['flip','Yatırma yönü',[[0,'Normal'],[1,'Ters']]],
+ ['music','Müzik',[[0,'Kapalı'],[1,'Az'],[2,'Orta'],[3,'Yüksek']]],['sfx','Motor ve efekt',[[0,'Kapalı'],[1,'Az'],[2,'Orta'],[3,'Yüksek']]],['pad','Tuş boyutu',[[0,'Küçük'],[1,'Normal'],[2,'Büyük']]]];
+function applySettings(){root.classList.toggle('ctl-wheel',CFG.ctl==='wheel');root.style.setProperty('--pad',[.85,1,1.18][CFG.pad]);wheelV=wheelRot=0;$('wheel').firstElementChild.style.rotate='0deg';volumes();
+ $('rows').innerHTML='';for(const[key,label,opts]of ROWS){if((key==='sens'||key==='flip')&&CFG.ctl!=='tilt')continue;const r=document.createElement('div');r.className='row';r.innerHTML='<b>'+label+'</b>';
+  for(const[v,text]of opts){const b=document.createElement('button');b.textContent=text;b.className=CFG[key]===v?'on':'';b.onclick=()=>{CFG[key]=v;try{localStorage.setItem('gyg-set',JSON.stringify(CFG))}catch(e){}
+   if(key==='ctl'&&v==='tilt'&&window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{});sound();applySettings()};r.appendChild(b)}$('rows').appendChild(r)}}
+function openSettings(on){$('set').style.display=on?'flex':'none';paused=on;for(const k in keys)keys[k]=0;if(on){$('fx').style.display='none';$('map').style.display=''}}
+$('setb').onclick=()=>{sound();openSettings(true)};$('setx').onclick=()=>openSettings(false);
+{const w=$('wheel'),ang=e=>{const r=w.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
+ w.addEventListener('pointerdown',e=>{e.preventDefault();w.setPointerCapture(e.pointerId);wheelLast=ang(e)});
+ w.addEventListener('pointermove',e=>{if(wheelLast===null)return;const a=ang(e);let d=a-wheelLast;d=Math.atan2(Math.sin(d),Math.cos(d));wheelLast=a;wheelRot=Math.max(-2,Math.min(2,wheelRot+d));turnWheel()});
+ for(const n of['pointerup','pointercancel','lostpointercapture'])w.addEventListener(n,()=>wheelLast=null)}
+function turnWheel(){wheelV=Math.max(-1,Math.min(1,-wheelRot/1.4));$('wheel').firstElementChild.style.rotate=(wheelRot*180/Math.PI)+'deg'}
+/* tilt: gravity along the screen's horizontal edge */
+addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(!g||g.y===null)return;const angle=root.classList.contains('rot')?90:(screen.orientation?screen.orientation.angle:window.orientation)||0;
+ const v=(angle===270||angle===-90?g.y:-g.y)/9.81*[2,3,4.5][CFG.sens]*(CFG.flip?-1:1),t=Math.abs(v)<.06?0:Math.max(-1,Math.min(1,v));tiltV+=(t-tiltV)*.35});
+function sound(){try{if(!au){const a=new (window.AudioContext||window.webkitAudioContext)(),gain=(v,to)=>{const g=a.createGain();g.gain.value=v;g.connect(to);return g},sfx=gain(1,a.destination),music=gain(.5,a.destination);
+ const osc=(type,to)=>{const o=a.createOscillator();o.type=type;o.connect(to);o.start();return o},filt=(type,f,to)=>{const n=a.createBiquadFilter();n.type=type;n.frequency.value=f;n.connect(to);return n};
+ const eg=gain(0,sfx),ef=filt('lowpass',500,eg),o=osc('sawtooth',ef),o2=osc('square',ef),o3=osc('sawtooth',ef);
+ const noise=a.createBuffer(1,a.sampleRate,a.sampleRate),d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const loopNoise=(type,f)=>{const g=gain(0,sfx),n=a.createBufferSource();n.buffer=noise;n.loop=true;n.connect(filt(type,f,g));n.start();return g};
+ au={a,o,o2,o3,f:ef,g:eg,sfx,music,noise,wind:loopNoise('lowpass',700),skid:loopNoise('bandpass',1800),step:0,next:a.currentTime+.1};volumes();setInterval(playMusic,60)}au.a.resume()}catch(e){}}
+/* an original 4-bar loop: drums, bass and arpeggio */
+function playMusic(){if(!au||au.a.state!=='running'||!CFG.music)return;const a=au.a,S=60/126/4;if(au.next<a.currentTime-.3)au.next=a.currentTime+.05;
+ const tone=(type,f,t,len,vol,cut)=>{const o=a.createOscillator(),g=a.createGain(),l=a.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(f,t);l.type='lowpass';l.frequency.value=cut;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(l);l.connect(g);g.connect(au.music);o.start(t);o.stop(t+len);return o};
+ const hit=(t,len,vol,hz)=>{const n=a.createBufferSource(),g=a.createGain(),h=a.createBiquadFilter();n.buffer=au.noise;h.type='highpass';h.frequency.value=hz;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);n.connect(h);h.connect(g);g.connect(au.music);n.start(t,Math.random()*.5,len)};
+ while(au.next<a.currentTime+.25){const i=au.step%16,bar=(au.step/16|0)%8,t=au.next,root=[55,43.65,65.41,49][bar%4],ch=[[1,1.189,1.498],[1,1.26,1.498],[1,1.26,1.498],[1,1.26,1.498]][bar%4];
+  if(i%4===0)tone('sine',140,t,.22,.5,900).frequency.exponentialRampToValueAtTime(42,t+.16);
+  if(i===4||i===12)hit(t,.14,.22,1400);if(i%2===1)hit(t,.035,i%4===3?.1:.06,7000);
+  if([0,3,6,8,10,14].includes(i))tone('sawtooth',root*(i===14?2:1),t,S*1.8,.17,420);
+  if(bar>=2&&i%2===0)tone('triangle',root*8*ch[[0,1,2,1,0,2,1,2][i/2]],t,S*1.6,.07,3000);
+  au.step++;au.next+=S}}
+document.addEventListener('visibilitychange',()=>{if(au)document.hidden?au.a.suspend():au.a.resume()});
+addEventListener('pointerdown',()=>sound(),{once:true});
+function engine(){if(!au)return;const c=cars[0],v=Math.hypot(c.vx,c.vz),t=au.a.currentTime,on=(state==='race'||state==='count')&&!paused,set=(p,x,k)=>p.setTargetAtTime(x,t,k||.05);
+ const gear=Math.min(4,v/13|0),rev=Math.min(1,(v-gear*13)/13),gas=keys.g?1:0,hz=46+(gear?38+rev*62:rev*100)+gear*7+(state==='count'&&gas?60:0);
+ set(au.o.frequency,hz);set(au.o2.frequency,hz*.5);set(au.o3.frequency,hz*1.505);set(au.f.frequency,260+hz*3+gas*500,.1);set(au.g.gain,on?.022+gas*.018:0,.1);
+ const side=Math.abs(c.vx*Math.cos(c.h)-c.vz*Math.sin(c.h));set(au.wind.gain,on?Math.min(.09,v*v*.00004):0,.2);set(au.skid.gain,on&&!c.air&&side>3.5?Math.min(.07,(side-3.5)*.012):0,.08)}
 let siren=false,wail=null;
-function sirenSound(){const want=siren&&!!MODELS[pick.m].bar&&(state==='race'||state==='count');
- if(want&&au&&!wail){const a=au.a,o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain();o.type='square';o.frequency.value=780;l.type='triangle';l.frequency.value=1.3;lg.gain.value=170;l.connect(lg);lg.connect(o.frequency);g.gain.value=.022;o.connect(g);g.connect(a.destination);o.start();l.start();wail={o,l}}
+function sirenSound(){const want=!paused&&siren&&!!MODELS[pick.m].bar&&(state==='race'||state==='count');
+ if(want&&au&&!wail){const a=au.a,o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain();o.type='square';o.frequency.value=780;l.type='triangle';l.frequency.value=1.3;lg.gain.value=170;l.connect(lg);lg.connect(o.frequency);g.gain.value=.022;o.connect(g);g.connect(au.sfx);o.start();l.start();wail={o,l}}
  else if(!want&&wail){wail.o.stop();wail.l.stop();wail=null}}
 $('sirenb').onclick=()=>{sound();siren=!siren;$('sirenb').className=siren?'on':''};
 function garage(){const M=MODELS[pick.m];$('sirenb').style.display=M.bar?'inline-block':'none';$('cname').textContent=M.name;$('ctype').textContent=M.type+' · '+(pick.m+1)+'/'+MODELS.length;
@@ -687,7 +741,7 @@ const circles=c=>{const M=MODELS[c.m];return[M.axles[1]+.35,0,M.axles[0]-.35]},r
 function spinUp(c,off,jx,jz){c.w=Math.max(-2.2,Math.min(2.2,(c.w||0)+off*(jx*Math.cos(c.h)-jz*Math.sin(c.h))*.05))}
 let shake=0,thudT=0;
 function thud(v){if(!au||au.a.state!=='running'||au.a.currentTime<thudT)return;const a=au.a,n=a.sampleRate*.22|0,buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/n*7);
- const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=500+v*60;g.gain.value=Math.min(.35,v*.022);src.connect(f);f.connect(g);g.connect(a.destination);src.start();thudT=a.currentTime+.12}
+ const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=500+v*60;g.gain.value=Math.min(.35,v*.022);src.connect(f);f.connect(g);g.connect(au.sfx);src.start();thudT=a.currentTime+.12}
 function impact(c,x,z,J){if(J<3.5)return;if(c===cars[0]){shake=Math.max(shake,Math.min(.45,J*.022));thud(J)}
  if(Math.hypot(x-cars[0].x,z-cars[0].z)>60)return;for(let q=0;q<Math.min(30,J*2|0);q++){mud.set([x,height(x,z)+.4+Math.random()*.8,z,1],mi*4);mv[mi]=[(Math.random()-.5)*9,1+Math.random()*5,(Math.random()-.5)*9];mi=(mi+1)%NM}}
 /* push one circle of a car out along (nx,nz) and bounce */
@@ -706,7 +760,7 @@ function step(dt){
  else if(state==='race'){raceT+=dt;if(timer>0){timer-=dt;if(timer<=0)$('count').textContent=''}}
  const racing=state==='race';
  cars.forEach((c,n)=>{const fx=Math.sin(c.h),fz=Math.cos(c.h);let f=c.vx*fx+c.vz*fz,s=c.vx*fz-c.vz*fx,gas=0,brake=0,steer=0,boost=0;const st=n===0?MODELS[c.m].stat:[62,22,2.1],top=st[0];
-  if(n===0&&state!=='done'){gas=keys.g?1:0;brake=keys.b?1:0;steer=(keys.l?1:0)-(keys.r?1:0);if(keys.n&&nitro>0&&racing){boost=1;nitro=Math.max(0,nitro-dt*.35)}else nitro=Math.min(1,nitro+dt*.07)}
+  if(n===0&&state!=='done'){gas=keys.g?1:0;brake=keys.b?1:0;steer=steerInput();if(keys.n&&nitro>0&&racing){boost=1;nitro=Math.max(0,nitro-dt*.35)}else nitro=Math.min(1,nitro+dt*.07)}
   else if(n>0||state==='done'){const look=c.i+6+(Math.abs(f)*.25|0),t=at(look,c.off*.7,0);let d=Math.atan2(t[0]-c.x,t[2]-c.z)-c.h;d=Math.atan2(Math.sin(d),Math.cos(d));steer=Math.max(-1,Math.min(1,d*3));
    let k=0;for(let j=4;j<44;j+=8)k=Math.max(k,T[(c.i+j)%N].k);const gap=cars[0].total-c.total,want=Math.min(54,33/Math.sqrt(k+.12))*c.skill*(1+Math.max(-.1,Math.min(.12,gap*.0012)));
    gas=f<want?1:0;brake=f>want+5?1:0;if(state==='done'&&n===0){gas=f<20?1:0;brake=f>24?1:0}}
@@ -817,8 +871,9 @@ function render(dt){resize();const F=fast?{...FX,soft:false,ssr:false,fog:false,
 let last=performance.now(),acc=0,fr=0,hudT=1;
 function loop(now){const dt=Math.min(.05,(now-last)/1000)||.016;acc+=Math.min(.25,(now-last)/1000);last=now;
  if(++fr>=45){const fps=fr/acc,target=Math.min(hz,fast?120:60);shownFps=Math.round(fps);if(fps<target*.8&&quality>.55)quality=Math.max(.55,quality*.85);else if(fps>target*.95&&quality<1)quality=Math.min(1,quality*1.07);fr=0;acc=0}
- if(state!=='menu'){const n=Math.max(1,Math.ceil(dt*60-.2));for(let k=0;k<n;k++)step(dt/n)}
- if(au){const v=Math.hypot(cars[0].vx,cars[0].vz),g=v%16,hz=45+g*5+v*.9,t=au.a.currentTime;au.o.frequency.setTargetAtTime(hz,t,.05);au.o2.frequency.setTargetAtTime(hz*.5,t,.05);au.f.frequency.setTargetAtTime(300+v*14,t,.1);au.g.gain.setTargetAtTime(state==='race'||state==='count'?.035:0,t,.1)}
+ if(state!=='menu'&&!paused){const n=Math.max(1,Math.ceil(dt*60-.2));for(let k=0;k<n;k++)step(dt/n)}
+ if(CFG.ctl==='wheel'&&wheelLast===null&&wheelRot){wheelRot*=Math.exp(-dt*9);if(Math.abs(wheelRot)<.02)wheelRot=0;turnWheel()}
+ engine();
  sirenSound();render(dt);if((hudT+=dt)>.09){hud();hudT=0}requestAnimationFrame(loop)}
 const showBest=()=>$('best').textContent=best?'En iyi tur: '+fmt(best):'';showBest();
 function markMaps(){[...$('maps').children].forEach((b,i)=>b.classList.toggle('on',i===mapIdx))}
@@ -827,6 +882,7 @@ function setMap(i){if(i===mapIdx||loading||!MAPS[i])return;loading=true;mapIdx=i
  setTimeout(()=>{MAP=MAPS[i];buildMap();try{localStorage.setItem('gyg-map',i);best=+localStorage.getItem(bestKey())||0}catch(e){best=0}
   if(state!=='menu'){openMenu();$('go').textContent='BAŞLA'}reset();mud.fill(0);prevVP=null;camH=cars[0].h;showBest();$('result').textContent='3 tur, 5 rakip · Arabanı seç';$('go').disabled=false;loading=false},60)}
 MAPS.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m.name;b.onclick=()=>setMap(i);$('maps').appendChild(b)});markMaps();
+applySettings();
 window.GAME={FX,MODELS,cars:()=>cars,state:()=>state,choose,height,setMap};
 /* measure the display rate with empty frames before drawing starts */
 let hz=60,shownFps=0;
