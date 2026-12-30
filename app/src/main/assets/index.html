@@ -18,7 +18,9 @@ button.on{background:rgba(0,190,255,.35);border-color:#4fd8ff}
 #hud b{font-size:28px}
 #top{right:calc(10px + var(--sr));top:calc(10px + var(--st));display:flex;gap:8px;z-index:4}
 #map{top:calc(58px + var(--st));right:calc(10px + var(--sr));width:100px;height:100px;pointer-events:none}
-#speed{left:50%;transform:translateX(-50%);top:calc(8px + var(--st));text-align:center;pointer-events:none;text-shadow:0 1px 4px #000}
+#speed{left:50%;transform:translateX(-50%);top:calc(4px + var(--st));width:min(140px,20%);pointer-events:none}
+#speed svg{display:block}
+#right button[data-k=n].lock{opacity:.35;filter:grayscale(1)}
 #speed b{font-size:32px;font-variant-numeric:tabular-nums}
 #nbar{width:110px;height:6px;background:#1a2440;border-radius:3px;overflow:hidden}
 #nbar i{display:block;height:100%;background:linear-gradient(90deg,#0cf,#f4f)}
@@ -75,7 +77,7 @@ button.on{background:rgba(0,190,255,.35);border-color:#4fd8ff}
 <div id="root" class="inmenu">
 <canvas id="gl"></canvas>
 <div class="ui" id="hud"></div>
-<div class="ui" id="speed"><b id="kmh">0</b> km/s<div id="nbar"><i id="nfill"></i></div></div>
+<div class="ui" id="speed"><svg viewBox="0 0 180 138" width="100%" aria-label="Hız ve nitro göstergesi"><circle cx="90" cy="80" r="79" fill="#070b16" fill-opacity=".72" stroke="#6f86b8" stroke-opacity=".5"/><path d="M24.2 118.0A76 76 0 1 1 155.8 118.0" fill="none" stroke="#26314f" stroke-width="4"/><path d="M153.0 37.5A76 76 0 0 1 155.8 118.0" fill="none" stroke="#e0283c" stroke-width="4"/><line x1="31.1" y1="114.0" x2="25.9" y2="117.0" stroke="#fff" stroke-width="2.4"/><text x="40.6" y="112.0" font-size="10" fill="#cfd8ef" text-anchor="middle">0</text><line x1="22.1" y1="96.9" x2="18.2" y2="97.9" stroke="#8a96b4" stroke-width="1.2"/><line x1="20.0" y1="77.6" x2="16.0" y2="77.4" stroke="#8a96b4" stroke-width="1.2"/><line x1="25.3" y1="59.0" x2="19.6" y2="57.1" stroke="#fff" stroke-width="2.4"/><text x="35.8" y="65.9" font-size="10" fill="#cfd8ef" text-anchor="middle">60</text><line x1="32.0" y1="40.9" x2="28.7" y2="38.6" stroke="#8a96b4" stroke-width="1.2"/><line x1="45.0" y1="26.4" x2="42.4" y2="23.3" stroke="#8a96b4" stroke-width="1.2"/><line x1="62.3" y1="17.9" x2="59.9" y2="12.4" stroke="#fff" stroke-width="2.4"/><text x="66.8" y="31.4" font-size="10" fill="#cfd8ef" text-anchor="middle">120</text><line x1="80.3" y1="10.7" x2="79.7" y2="6.7" stroke="#8a96b4" stroke-width="1.2"/><line x1="99.7" y1="10.7" x2="100.3" y2="6.7" stroke="#8a96b4" stroke-width="1.2"/><line x1="117.7" y1="17.9" x2="120.1" y2="12.4" stroke="#fff" stroke-width="2.4"/><text x="113.2" y="31.4" font-size="10" fill="#cfd8ef" text-anchor="middle">180</text><line x1="135.0" y1="26.4" x2="137.6" y2="23.3" stroke="#8a96b4" stroke-width="1.2"/><line x1="148.0" y1="40.9" x2="151.3" y2="38.6" stroke="#8a96b4" stroke-width="1.2"/><line x1="154.7" y1="59.0" x2="160.4" y2="57.1" stroke="#fff" stroke-width="2.4"/><text x="144.2" y="65.9" font-size="10" fill="#cfd8ef" text-anchor="middle">240</text><line x1="160.0" y1="77.6" x2="164.0" y2="77.4" stroke="#8a96b4" stroke-width="1.2"/><line x1="157.9" y1="96.9" x2="161.8" y2="97.9" stroke="#8a96b4" stroke-width="1.2"/><line x1="148.9" y1="114.0" x2="154.1" y2="117.0" stroke="#fff" stroke-width="2.4"/><text x="139.4" y="112.0" font-size="10" fill="#cfd8ef" text-anchor="middle">300</text><g id="needle" style="transform-origin:90px 80px;transform:rotate(-120deg)"><path d="M87.5 84L90 14L92.5 84Z" fill="#ff3b4e"/></g><circle cx="90" cy="80" r="7" fill="#cfd6e2"/><text id="kmh" x="90" y="108" font-size="24" font-weight="900" fill="#fff" text-anchor="middle">0</text><text x="90" y="118" font-size="8" fill="#8a96b4" text-anchor="middle">km/s</text><rect x="42" y="122" width="96" height="7" rx="3.5" fill="#1a2440"/><rect id="nfill" x="42" y="122" width="96" height="7" rx="3.5" fill="#22c8ff"/><text id="ntext" x="90" y="136.5" font-size="8" font-weight="700" fill="#9fe6ff" text-anchor="middle">NİTRO HAZIR</text></svg></div>
 <canvas id="map" width="220" height="220"></canvas>
 <div class="ui" id="top"><button id="sirenb" aria-label="Siren">🚨</button><button id="mb">Garaj</button><button id="fxb">Efektler</button><button id="setb" aria-label="Ayarlar">⚙️</button></div>
 <div class="ui" id="fx"></div>
@@ -117,35 +119,35 @@ for(let r=0;r<4;r++)for(let c=0;c<4;c++)o[c*4+r]=a[r][4+c];return o}
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 
 /* ---------- track ---------- */
-const N=640,HW=8,T=[];
+const N=640,HW=8,T=[],JUMPS=[70,215,360,520];
 const polar=(n,f)=>Array.from({length:n},(_,k)=>{const a=k/n*6.2832,r=f(a);return[Math.cos(a)*r,Math.sin(a)*r]});
 const FOREST_CP=[[0,-120],[80,-125],[140,-90],[135,-20],[80,0],[75,50],[130,90],[110,140],[30,135],[-20,85],[-70,95],[-130,120],[-160,60],[-110,10],[-150,-60],[-110,-115],[-50,-110]].map(p=>[p[0]*1.25,p[1]*1.25]);
 const MAPS=[
-{id:'orman',name:'Orman',expo:1.15,thr:.9,cp:FOREST_CP,liquid:null,lampC:[[1,.55,.18],[.35,.75,1]],lampK:1,head:1,
+{id:'orman',grip:0.82,ground:'Islak toprak · kaygan',name:'Orman',expo:1.15,thr:.9,cp:FOREST_CP,liquid:null,lampC:[[1,.55,.18],[.35,.75,1]],lampK:1,head:1,
  sun:[.6,.52,-.45],sunC:[4.2,2.77,1.76],skyA:[.42,.17,.1],skyB:[.03,.055,.14],cloud:[.12,.075,.13],ambLo:[.08,.055,.045],ambHi:[.2,.22,.36],fogC:[.16,.095,.11],fogS:[.9,.5,.3],fogD:1,night:0,
  wet:1,ripple:1,tex:1,ice:null,mud:[.075,.045,.028],w:{n:7000,fall:26,drift:2,len:.55,wid:.011,col:[.16,.2,.3]}},
-{id:'col',name:'Çöl',expo:.68,thr:2.8,cp:polar(20,a=>170*(1+.18*Math.sin(3*a)+.07*Math.cos(5*a))),liquid:null,lampC:[[1,.6,.2],[1,.3,.1]],lampK:.25,head:0,
+{id:'col',grip:0.68,ground:'Gevşek kum · kaygan',name:'Çöl',expo:.68,thr:2.8,cp:polar(20,a=>170*(1+.18*Math.sin(3*a)+.07*Math.cos(5*a))),liquid:null,lampC:[[1,.6,.2],[1,.3,.1]],lampK:.25,head:0,
  sun:[.45,.72,-.3],sunC:[5.2,4.3,3.0],skyA:[.72,.52,.34],skyB:[.09,.25,.55],cloud:[.2,.18,.16],ambLo:[.2,.12,.07],ambHi:[.3,.38,.55],fogC:[.55,.36,.22],fogS:[.7,.5,.3],fogD:.45,night:0,
  wet:0,ripple:0,tex:.55,ice:null,mud:[.42,.25,.11],w:{n:1800,fall:.5,drift:9,len:.09,wid:.022,col:[.22,.15,.07]}},
-{id:'kar',name:'Karlı Dağ',expo:.85,thr:1.8,cp:polar(20,a=>155*(1+.27*Math.sin(2*a+1)+.09*Math.sin(5*a))),liquid:null,lampC:[[1,.6,.25],[.3,.8,1]],lampK:.6,head:.25,
+{id:'kar',grip:0.55,ground:'Buz ve kar · çok kaygan',name:'Karlı Dağ',expo:.85,thr:1.8,cp:polar(20,a=>155*(1+.27*Math.sin(2*a+1)+.09*Math.sin(5*a))),liquid:null,lampC:[[1,.6,.25],[.3,.8,1]],lampK:.6,head:.25,
  sun:[-.4,.55,-.55],sunC:[1.5,2.0,3.2],skyA:[.07,.14,.24],skyB:[.006,.012,.04],cloud:[.04,.06,.1],ambLo:[.09,.11,.17],ambHi:[.16,.24,.42],fogC:[.07,.11,.19],fogS:[.3,.45,.8],fogD:.8,night:1,
  wet:.9,ripple:0,tex:.22,ice:[.12,.25,.38],mud:[.75,.8,.9],w:{n:5000,fall:2.8,drift:1.5,len:.06,wid:.035,col:[.45,.5,.6]}},
-{id:'ada',name:'Tropik Ada',expo:.7,thr:2.6,cp:polar(20,a=>150*(1+.14*Math.cos(3*a)+.09*Math.sin(4*a))),liquid:0,lampC:[[1,.6,.2],[.1,.9,.8]],lampK:.25,head:0,
+{id:'ada',grip:0.92,ground:'Toprak · iyi tutuş',name:'Tropik Ada',expo:.7,thr:2.6,cp:polar(20,a=>150*(1+.14*Math.cos(3*a)+.09*Math.sin(4*a))),liquid:0,lampC:[[1,.6,.2],[.1,.9,.8]],lampK:.25,head:0,
  sun:[-.5,.62,.4],sunC:[4.6,4.0,3.1],skyA:[.45,.66,.78],skyB:[.02,.16,.55],cloud:[.45,.45,.45],ambLo:[.14,.13,.09],ambHi:[.28,.45,.65],fogC:[.34,.52,.66],fogS:[.6,.55,.4],fogD:.3,night:0,
  wet:.4,ripple:0,tex:.45,ice:null,mud:[.55,.43,.24],w:{n:500,fall:.4,drift:4,len:.07,wid:.025,col:[.3,.3,.2]}},
-{id:'volkan',name:'Volkan',expo:1.15,thr:.9,cp:polar(20,a=>162*(1+.19*Math.sin(4*a)+.08*Math.cos(a))),liquid:-2.6,lampC:[[1,.25,.04],[1,.7,.15]],lampK:.9,head:1,
+{id:'volkan',grip:0.8,ground:'Kül ve çakıl · orta tutuş',name:'Volkan',expo:1.15,thr:.9,cp:polar(20,a=>162*(1+.19*Math.sin(4*a)+.08*Math.cos(a))),liquid:-2.6,lampC:[[1,.25,.04],[1,.7,.15]],lampK:.9,head:1,
  sun:[.3,.6,.55],sunC:[2.6,1.2,.8],skyA:[.36,.06,.015],skyB:[.025,.008,.014],cloud:[.09,.03,.02],ambLo:[.16,.05,.025],ambHi:[.14,.09,.13],fogC:[.15,.035,.015],fogS:[.8,.25,.08],fogD:.9,night:0,
  wet:.45,ripple:0,tex:.8,ice:null,mud:[.05,.04,.04],w:{n:1500,fall:-2.4,drift:1.5,len:.09,wid:.028,col:[2.4,.65,.1]}},
-{id:'sehir',name:'Şehir',road:1,expo:1.15,thr:1,cp:[[-20,-140],[80,-140],[125,-130],[137,-85],[135,-20],[118,6],[78,12],[62,35],[62,95],[50,132],[10,142],[-80,140],[-125,128],[-137,88],[-130,40],[-112,18],[-80,8],[-70,-15],[-82,-40],[-122,-54],[-137,-90],[-122,-132],[-75,-142]],liquid:null,lampC:[[1,.7,.35],[.3,.85,1]],lampK:1,head:1,
+{id:'sehir',grip:0.88,ground:'Islak asfalt · hafif kaygan',name:'Şehir',road:1,expo:1.15,thr:1,cp:[[-20,-140],[80,-140],[125,-130],[137,-85],[135,-20],[118,6],[78,12],[62,35],[62,95],[50,132],[10,142],[-80,140],[-125,128],[-137,88],[-130,40],[-112,18],[-80,8],[-70,-15],[-82,-40],[-122,-54],[-137,-90],[-122,-132],[-75,-142]],liquid:null,lampC:[[1,.7,.35],[.3,.85,1]],lampK:1,head:1,
  sun:[.4,.6,-.5],sunC:[1.5,1.7,2.6],skyA:[.16,.07,.2],skyB:[.008,.012,.04],cloud:[.09,.05,.1],ambLo:[.1,.08,.1],ambHi:[.2,.2,.34],fogC:[.08,.05,.11],fogS:[.5,.35,.7],fogD:.6,night:1,
- wet:1,ripple:1,tex:.4,ice:null,mud:[.1,.1,.11],w:{n:2500,fall:24,drift:1.5,len:.5,wid:.01,col:[.13,.16,.26]}},
-{id:'pist',name:'Yarış Pisti',road:1,expo:.72,thr:2.6,cp:[[0,-130],[90,-132],[148,-108],[152,-45],[105,-15],[62,18],[108,58],[142,108],[92,146],[22,122],[-40,82],[-90,132],[-146,112],[-152,42],[-108,0],[-150,-48],[-142,-112],[-72,-132]],liquid:null,lampC:[[1,.8,.5],[.5,.8,1]],lampK:.2,head:0,
+ wet:1,ripple:1,tex:.4,ice:null,mud:[.4,.4,.43],w:{n:2500,fall:24,drift:1.5,len:.5,wid:.01,col:[.13,.16,.26]}},
+{id:'pist',grip:1.2,ground:'Kuru asfalt · en iyi tutuş',name:'Yarış Pisti',road:1,expo:.72,thr:2.6,cp:[[0,-130],[90,-132],[148,-108],[152,-45],[105,-15],[62,18],[108,58],[142,108],[92,146],[22,122],[-40,82],[-90,132],[-146,112],[-152,42],[-108,0],[-150,-48],[-142,-112],[-72,-132]],liquid:null,lampC:[[1,.8,.5],[.5,.8,1]],lampK:.2,head:0,
  sun:[.5,.7,.35],sunC:[4.8,4.3,3.5],skyA:[.55,.7,.85],skyB:[.05,.2,.55],cloud:[.5,.5,.52],ambLo:[.13,.14,.1],ambHi:[.3,.42,.62],fogC:[.4,.52,.66],fogS:[.6,.55,.45],fogD:.25,night:0,
- wet:0,ripple:0,tex:.5,ice:null,mud:[.2,.17,.1],w:{n:200,fall:.4,drift:3,len:.06,wid:.02,col:[.2,.2,.16]}},
-{id:'ay',name:'Ay Yüzeyi',g:6,expo:.9,thr:1.8,cp:polar(20,a=>158*(1+.2*Math.sin(3*a+2)+.08*Math.sin(5*a))),liquid:null,lampC:[[.3,.85,1],[1,.3,.8]],lampK:.8,head:.5,
+ wet:0,ripple:0,tex:.5,ice:null,mud:[.45,.45,.47],w:{n:200,fall:.4,drift:3,len:.06,wid:.02,col:[.2,.2,.16]}},
+{id:'ay',grip:0.6,ground:'Ay tozu · kaygan',name:'Ay Yüzeyi',g:6,expo:.9,thr:1.8,cp:polar(20,a=>158*(1+.2*Math.sin(3*a+2)+.08*Math.sin(5*a))),liquid:null,lampC:[[.3,.85,1],[1,.3,.8]],lampK:.8,head:.5,
  sun:[-.6,.42,-.45],sunC:[3.6,3.6,3.8],skyA:[.004,.004,.009],skyB:[0,0,.002],cloud:[.002,.002,.006],ambLo:[.07,.07,.08],ambHi:[.1,.11,.17],fogC:[.004,.004,.008],fogS:[.2,.2,.3],fogD:.15,night:1,
  wet:0,ripple:0,tex:.9,ice:null,mud:[.22,.22,.23],w:{n:150,fall:.1,drift:.2,len:.04,wid:.02,col:[.5,.55,.7]}},
-{id:'sonbahar',name:'Sonbahar',expo:.85,thr:2,cp:polar(20,a=>160*(1+.16*Math.sin(2*a)+.12*Math.cos(4*a+1))),liquid:null,lampC:[[1,.55,.15],[1,.75,.3]],lampK:.4,head:0,
+{id:'sonbahar',grip:0.72,ground:'Islak yapraklar · kaygan',name:'Sonbahar',expo:.85,thr:2,cp:polar(20,a=>160*(1+.16*Math.sin(2*a)+.12*Math.cos(4*a+1))),liquid:null,lampC:[[1,.55,.15],[1,.75,.3]],lampK:.4,head:0,
  sun:[-.65,.38,.4],sunC:[5,3.1,1.5],skyA:[.75,.42,.22],skyB:[.1,.2,.45],cloud:[.45,.28,.2],ambLo:[.16,.09,.05],ambHi:[.3,.3,.42],fogC:[.42,.23,.12],fogS:[.9,.55,.25],fogD:.6,night:0,
  wet:.3,ripple:0,tex:.8,ice:null,mud:[.22,.1,.03],w:{n:900,fall:1.3,drift:3,len:.07,wid:.07,col:[.55,.18,.01]}}];
 let mapIdx=0;try{const q=+localStorage.getItem('gyg-map');if(MAPS[q])mapIdx=q}catch(e){}
@@ -277,7 +279,7 @@ seed=101+mapIdx*977;lat=Float32Array.from({length:4096},()=>rnd());lamps.length=
 chunks=[];for(let j=0;j<NC;j++)for(let i=0;i<NC;i++)chunks.push({m:Mesh(),x:G0+(i+.5)*CW,z:G0+(j+.5)*CW});
 makeTrack(MAP.cp);
 const L=MAP.liquid,land=LAND[MAP.id];
-{const raw=T.map(p=>land.base(p.x,p.z)),JUMPS=[70,215,360,520];
+{const raw=T.map(p=>land.base(p.x,p.z));
 for(let i=0;i<N;i++){let a=0;for(let j=-22;j<=22;j++)a+=raw[(i+j+N)%N];let h=a/45;if(L!==null)h=Math.max(h,L+2.2);if(MAP.road)h=0;else for(const j of JUMPS)h+=2.6*Math.exp(-(((i-j)/(i<j?4.2:1.1))**2));T[i].y=h}}
 for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const x=G0+i*GS,z=G0+j*GS;let bd=1e9,b=0;for(let k=0;k<N;k++){const dx=T[k].x-x,dz=T[k].z-z,d=dx*dx+dz*dz;if(d<bd){bd=d;b=k}}
  const d=Math.sqrt(bd),w=sm(24,8,d),id=j*GN+i;DG[id]=d;HG[id]=(land.base(x,z)+land.extra(x,z,d))*(1-w)+T[b].y*w}
@@ -677,8 +679,8 @@ $('fxb').onclick=()=>{openSettings(false);const s=$('fx').style,o=s.display!=='g
 let cars=[],state='menu',timer=0,raceT=0,lapStart=0,best=0;
 const bestKey=()=>MAP.id==='orman'?'gyg-best':'gyg-best-'+MAP.id;
 try{best=+localStorage.getItem(bestKey())||0}catch(e){}
-function reset(){cars=[0,1,2,3,4,5].map(i=>{const m=(pick.m+i*3)%MODELS.length,col=i&&MODELS[m].paint||COLORS[(pick.c+i)%COLORS.length];const idx=N-6-(i===0?5:i-1)*5,o=i%2?-3:3,p=at(idx,o,0);return{x:p[0],z:p[2],y:height(p[0],p[2]),vy:0,air:0,pitch:0,roll:0,h:T[idx].h,vx:0,vz:0,i:idx,total:idx-N,col,m,spin:0,off:o,skill:.9+i*.02,done:0,steer:0}});raceT=0;lapStart=0;nitro=1;for(const c of cars){c.lr=c.lp=c.lvr=c.lvp=c.jit=c.yr=c.thr=c.pf=c.boost=0;pose(c,0,0)}}
-let nitro=1;
+function reset(){cars=[0,1,2,3,4,5].map(i=>{const m=(pick.m+i*3)%MODELS.length,col=i&&MODELS[m].paint||COLORS[(pick.c+i)%COLORS.length];const idx=N-6-(i===0?5:i-1)*5,o=i%2?-3:3,p=at(idx,o,0);return{x:p[0],z:p[2],y:height(p[0],p[2]),vy:0,air:0,pitch:0,roll:0,h:T[idx].h,vx:0,vz:0,i:idx,total:idx-N,col,m,spin:0,off:o,skill:.9+i*.02,done:0,steer:0}});raceT=0;lapStart=0;nitro=1;nlock=false;for(const c of cars){c.sq=c.sqv=c.lr=c.lp=c.lvr=c.lvp=c.jit=c.yr=c.thr=c.pf=c.boost=0;pose(c,0,0)}}
+let nitro=1,nlock=false;
 const keys={},K={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'g',KeyW:'g',ArrowDown:'b',KeyS:'b',Space:'n',ShiftLeft:'n'};
 addEventListener('keydown',e=>{if(K[e.code]){keys[K[e.code]]=1;e.preventDefault()}if(e.code==='KeyR')respawn()});
 addEventListener('keyup',e=>{if(K[e.code])keys[K[e.code]]=0});
@@ -754,7 +756,7 @@ function pose(c,dt,f){const M=MODELS[c.m],sn=Math.sin(c.h),cs=Math.cos(c.h),ax=M
  if(dt===0){c.y=ground;c.vy=0;c.air=0;c.pitch=tp;c.roll=tr;return}
  const G=MAP.g||21,fall=c.y+(c.vy-G*dt)*dt,stick=!c.air&&c.vy<2.5&&c.y-ground<.22+Math.abs(f)*dt*.7;
  if(fall>ground+.04&&!stick){c.air+=dt;c.vy-=G*dt;c.y=fall;const k=Math.min(1,dt*3);c.pitch+=(Math.max(-.3,Math.min(.3,c.vy*.03))-c.pitch)*k;c.roll-=c.roll*k}
- else{if(c.air>.35)impact(c,c.x,c.z,Math.min(14,-c.vy*1.4));const rise=Math.max(-12,Math.min(9,(ground-c.y)/dt));c.vy+=(rise-c.vy)*.6;c.y=ground;c.air=0;const k=Math.min(1,dt*20);c.pitch+=(tp-c.pitch)*k;c.roll+=(tr-c.roll)*k}}
+ else{if(c.air>.3){c.sqv=-Math.min(2.2,-c.vy*.22);c.lvp=(c.lvp||0)-.5}if(c.air>.35)impact(c,c.x,c.z,Math.min(14,-c.vy*1.4));const rise=Math.max(-12,Math.min(9,(ground-c.y)/dt));c.vy+=(rise-c.vy)*.6;c.y=ground;c.air=0;const k=Math.min(1,dt*20);c.pitch+=(tp-c.pitch)*k;c.roll+=(tr-c.roll)*k}}
 /* ---------- collisions: each car is three circles along its length ---------- */
 const circles=c=>{const M=MODELS[c.m];return[M.axles[1]+.35,0,M.axles[0]-.35]},rad=c=>Math.min(1.35,MODELS[c.m].wx+.14);
 function spinUp(c,off,jx,jz){c.w=Math.max(-2.2,Math.min(2.2,(c.w||0)+off*(jx*Math.cos(c.h)-jz*Math.sin(c.h))*.05))}
@@ -779,24 +781,25 @@ function step(dt){
  else if(state==='race'){raceT+=dt;if(timer>0){timer-=dt;if(timer<=0)$('count').textContent=''}}
  const racing=state==='race';
  cars.forEach((c,n)=>{const fx=Math.sin(c.h),fz=Math.cos(c.h);let f=c.vx*fx+c.vz*fz,s=c.vx*fz-c.vz*fx,gas=0,brake=0,steer=0,boost=0;const st=n===0?MODELS[c.m].stat:[62,22,2.1],top=st[0];
-  if(n===0&&state!=='done'){gas=keys.g?1:0;brake=keys.b?1:0;steer=steerInput();if(keys.n&&nitro>0&&racing){boost=1;nitro=Math.max(0,nitro-dt*.35)}else nitro=Math.min(1,nitro+dt*.07)}
+  if(n===0&&state!=='done'){gas=keys.g?1:0;brake=keys.b?1:0;steer=steerInput();if(keys.n&&nitro>0&&!nlock&&racing){boost=1;nitro=Math.max(0,nitro-dt*.35);if(nitro===0)nlock=true}else{nitro=Math.min(1,nitro+dt*.1);if(nitro===1)nlock=false}}
   else if(n>0||state==='done'){const look=c.i+6+(Math.abs(f)*.25|0),t=at(look,c.off*.7,0);let d=Math.atan2(t[0]-c.x,t[2]-c.z)-c.h;d=Math.atan2(Math.sin(d),Math.cos(d));steer=Math.max(-1,Math.min(1,d*3));
-   let k=0;for(let j=4;j<44;j+=8)k=Math.max(k,T[(c.i+j)%N].k);const gap=cars[0].total-c.total,want=Math.min(54,33/Math.sqrt(k+.12))*c.skill*(1+Math.max(-.1,Math.min(.12,gap*.0012)));
+   let k=0;for(let j=4;j<44;j+=8)k=Math.max(k,T[(c.i+j)%N].k);const gap=cars[0].total-c.total,want=Math.min(54,33/Math.sqrt(k+.12))*c.skill*(.72+.28*Math.min(1,.6+.4*MAP.grip))*(1+Math.max(-.1,Math.min(.12,gap*.0012)));
    gas=f<want?1:0;brake=f>want+5?1:0;if(state==='done'&&n===0){gas=f<20?1:0;brake=f>24?1:0}}
   if(!racing&&state!=='done'){gas=0;boost=0}
   const offF=sm(9,17,sample(DG,c.x,c.z))*(n===0?(MODELS[c.m].off??1):1),grade=(height(c.x+fx*2,c.z+fz*2)-height(c.x-fx*2,c.z-fz*2))/4;
   if(c.air){gas=0;brake=0;steer*=.25}else{f-=grade*11*dt;f-=f*offF*.45*dt}
-  c.thr=n?gas:(c.thr||0)+(gas-(c.thr||0))*Math.min(1,dt*6);c.boost=boost;
-  if(!c.air)f+=(c.thr*(boost?st[1]+16:st[1])*(1-Math.max(0,f)/(boost?top+18:top))-brake*(f>1?38:10)-f*.12-(gas?0:Math.sign(f)*2.5))*dt;
+  const gp=n?.6+.4*MAP.grip:MAP.grip,low=Math.min(1,gp);c.thr=n?gas:(c.thr||0)+(gas-(c.thr||0))*Math.min(1,dt*6);c.boost=boost;
+  if(!c.air)f+=(c.thr*(.75+.25*low)*(boost?st[1]+16:st[1])*(1-Math.max(0,f)/(boost?top+18:top))-brake*(f>1?38*(.4+.6*gp):10)-f*.12-(gas?0:Math.sign(f)*2.5))*dt;
   if(!gas&&!brake&&!c.air&&Math.abs(f)<.9&&Math.abs(grade)<.4)f=0;f=Math.max(-12,f);
   c.steer+=(steer-c.steer)*Math.min(1,dt*(n?8:Math.abs(steer)>Math.abs(c.steer)?7.5:9));
-  const turn=c.steer*Math.max(-1,Math.min(1,f/9))*(st[2]/(1+Math.abs(f)*.022));c.yr=n?turn:(c.yr||0)+(turn-(c.yr||0))*Math.min(1,dt*(c.air?1.5:13));c.h+=c.yr*dt;c.spin+=f*dt/MODELS[c.m].R;
-  s*=Math.exp(-(brake&&Math.abs(c.steer)>.3?2.2:n?6:5.6)*dt);
-  const gx=Math.sin(c.h),gz=Math.cos(c.h),k=Math.min(1,dt*(n?7:6.7)),nvx=gx*f+gz*s,nvz=gz*f-gx*s;c.vx+=(nvx-c.vx)*k;c.vz+=(nvz-c.vz)*k;
+  const turn=(.72+.28*low)*c.steer*Math.max(-1,Math.min(1,f/9))*(st[2]/(1+Math.abs(f)*.022));c.yr=n?turn:(c.yr||0)+(turn-(c.yr||0))*Math.min(1,dt*(c.air?1.5:13*low));c.h+=c.yr*dt;c.spin+=f*dt/MODELS[c.m].R;
+  s*=Math.exp(-(brake&&Math.abs(c.steer)>.3?2.2:n?6:5.6)*gp*dt);
+  const gx=Math.sin(c.h),gz=Math.cos(c.h),k=Math.min(1,dt*(n?7:6.7)*gp),nvx=gx*f+gz*s,nvz=gz*f-gx*s;c.vx+=(nvx-c.vx)*k;c.vz+=(nvz-c.vz)*k;
   c.x+=c.vx*dt;c.z+=c.vz*dt;
   {const acc=(f-(c.pf||0))/Math.max(dt,.001);c.pf=f;const rough=!MAP.road||sample(DG,c.x,c.z)>HW+1;
    const tr=c.air?0:Math.max(-.075,Math.min(.075,f*((c.yr||0)+(c.w||0)*.4)*.0026)),tp=c.air?0:Math.max(-.055,Math.min(.042,acc*.0022));
    c.lvr=(c.lvr||0)+((tr-(c.lr||0))*90-(c.lvr||0)*11)*dt;c.lr=(c.lr||0)+c.lvr*dt;c.lvp=(c.lvp||0)+((tp-(c.lp||0))*90-(c.lvp||0)*11)*dt;c.lp=(c.lp||0)+c.lvp*dt;
+   c.sqv=(c.sqv||0)+(-(c.sq||0)*130-(c.sqv||0)*12)*dt;c.sq=Math.max(-.2,Math.min(.1,(c.sq||0)+c.sqv*dt));
    c.jit=rough&&!c.air?(Math.random()-.5)*Math.min(.035,Math.abs(f)*.0009):0}
   c.h+=(c.w||0)*dt;c.w=(c.w||0)*Math.exp(-4.5*dt);hitWorld(c);
   const rr=Math.hypot(c.x,c.z);if(rr>285){c.x*=285/rr;c.z*=285/rr;c.vx*=.9;c.vz*=.9}
@@ -807,7 +810,8 @@ function step(dt){
   if(n&&racing){c.stuck=Math.hypot(c.vx,c.vz)<6?(c.stuck||0)+dt:0;if(c.stuck>2){const q=T[(c.i+6)%N],p=at(c.i+6,c.off*.7,0);c.x=p[0];c.z=p[2];c.y=height(c.x,c.z);c.h=q.h;c.vx=q.dx*16;c.vz=q.dz*16;c.vy=0;c.i=(c.i+6)%N;c.total+=6;c.stuck=0}}
   /* progress along the marked route */
   let bi=c.i,bd=1e9;for(let j=-30;j<=30;j++){const q=(c.i+j+N)%N,p=T[q],d=(p.x-c.x)**2+(p.z-c.z)**2;if(d<bd){bd=d;bi=q}}
-  let di=bi-c.i;if(di>N/2)di-=N;if(di<-N/2)di+=N;const before=c.total;if(bd<30*30){c.total+=di;c.i=bi}c.lost=bd>22*22;
+  let di=bi-c.i;if(di>N/2)di-=N;if(di<-N/2)di+=N;const before=c.total,was=c.i;if(bd<30*30){c.total+=di;c.i=bi}c.lost=bd>22*22;
+  if(!MAP.road&&!c.air&&f>13&&di>0&&di<8&&bd<(HW+1)**2&&JUMPS.some(j=>was<j&&c.i>=j)){c.vy=Math.min(7.2,1.2+f*.15)*Math.sqrt((MAP.g||21)/21)*(MAP.g?.8:1);c.y+=.12;c.air=.01}
   if(racing&&!c.done&&c.total>=3*N){c.done=raceT;if(n===0)finish()}
   if(n===0&&racing&&c.total>0&&Math.floor(c.total/N)>Math.floor(Math.max(0,before)/N)&&c.total>before){const lt=raceT-lapStart;lapStart=raceT;if(!best||lt<best){best=lt;try{localStorage.setItem(bestKey(),best)}catch(e){}}}
  });
@@ -822,7 +826,9 @@ function finish(){const pl=place();state='done';$('count').textContent='';for(co
  $('end').style.display='flex';$('result').innerHTML='Son yarış: <b>'+pl+'. sıra</b>'}
 $('again').onclick=()=>$('go').onclick();$('tog').onclick=()=>{openMenu();reset();$('go').textContent='BAŞLA'};
 const mc=$('map').getContext('2d');
-function hud(){const c=cars[0];$('kmh').textContent=Math.round(Math.hypot(c.vx,c.vz)*3.6);$('nfill').style.width=nitro*100+'%';
+function hud(){const c=cars[0];const kmh=Math.round(Math.hypot(c.vx,c.vz)*3.6);$('kmh').textContent=kmh;$('needle').style.transform='rotate('+(-120+240*Math.min(300,kmh)/300)+'deg)';
+ $('nfill').setAttribute('width',96*nitro);$('nfill').setAttribute('fill',nlock?'#ff4a4a':'#22c8ff');const nt=$('ntext');nt.textContent=nlock?'NİTRO DOLUYOR %'+Math.floor(nitro*100):nitro>.99?'NİTRO HAZIR':'NİTRO %'+Math.ceil(nitro*100);nt.setAttribute('fill',nlock?'#ff8a8a':'#9fe6ff');
+ document.querySelector('[data-k=n]').classList.toggle('lock',nlock);
  $('count').dataset.l=c.lost?1:'';if(state==='race'&&timer<=0)$('count').innerHTML=c.lost?'<span style="font-size:26px">Rotadan çıktın! Haritaya bak, bayraklara dön</span>':'';
  $('hud').innerHTML='<b>'+place()+'</b>/6<br>Tur '+Math.min(3,Math.max(1,Math.floor(c.total/N)+1))+'/3<br>'+fmt(raceT)+(best?'<br>En iyi '+fmt(best):'')+(shownFps?'<br><small>'+shownFps+' FPS · ekran '+hz+' Hz</small>':'');
  mc.clearRect(0,0,220,220);const m=(x,z)=>[110-x*.48,110-z*.48];mc.strokeStyle='rgba(180,220,255,.7)';mc.lineWidth=5;mc.beginPath();T.forEach((p,i)=>mc[i?'lineTo':'moveTo'](...m(p.x,p.z)));mc.closePath();mc.stroke();
@@ -831,7 +837,7 @@ function hud(){const c=cars[0];$('kmh').textContent=Math.round(Math.hypot(c.vx,c
 /* ---------- render ---------- */
 const NM=500,mud=new Float32Array(NM*4),mv=Array.from({length:NM},()=>[0,0,0,0]);let mi=0;
 const mudVAO=gl.createVertexArray(),mudB=gl.createBuffer();gl.bindVertexArray(mudVAO);gl.bindBuffer(gl.ARRAY_BUFFER,mudB);gl.bufferData(gl.ARRAY_BUFFER,mud,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
-function spray(dt){for(const c of cars){const v=Math.hypot(c.vx,c.vz);if(state==='menu'||c.air||v<7||MAP.road&&sample(DG,c.x,c.z)<HW+1||Math.hypot(c.x-cars[0].x,c.z-cars[0].z)>60)continue;const M=MODELS[c.m],s=Math.sin(c.h),k=Math.cos(c.h);
+function spray(dt){for(const c of cars){const v=Math.hypot(c.vx,c.vz);if(state==='menu'||c.air||v<7||MAP.road&&sample(DG,c.x,c.z)<HW+1&&Math.abs(c.vx*Math.cos(c.h)-c.vz*Math.sin(c.h))<3.5&&!(c===cars[0]&&keys.b&&v>18)||Math.hypot(c.x-cars[0].x,c.z-cars[0].z)>60)continue;const M=MODELS[c.m],s=Math.sin(c.h),k=Math.cos(c.h);
   for(let q=0;q<(v>22?3:1);q++){const side=Math.random()<.5?-1:1,o=mi*4,x=c.x+k*side*M.wx+s*M.axles[0],z=c.z-s*side*M.wx+k*M.axles[0];mud.set([x,height(x,z)+.25,z,1],o);
    mv[mi]=[c.vx*.35+(Math.random()-.5)*4,2+Math.random()*4.5,c.vz*.35+(Math.random()-.5)*4];mi=(mi+1)%NM}}
  for(let i=0;i<NM;i++){const o=i*4;if(mud[o+3]<=0)continue;mud[o]+=mv[i][0]*dt;mud[o+1]+=mv[i][1]*dt;mud[o+2]+=mv[i][2]*dt;mv[i][1]-=14*dt;mud[o+3]-=dt*1.5}}
@@ -848,7 +854,7 @@ function target(t){gl.bindFramebuffer(gl.FRAMEBUFFER,t?t.f:null);gl.viewport(0,0
 /* the sprung body moves on its own above the wheels */
 function bodyModel(c){const h=MODELS[c.m].R,p=c.lp||0,r=c.lr||0,cp=Math.cos(p),sp=Math.sin(p),cr=Math.cos(r),sr=Math.sin(r);
  const T0=y=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,y,0,1]);
- return mul(model(c),mul(T0(h+(c.jit||0)),mul(new Float32Array([1,0,0,0,0,cp,-sp,0,0,sp,cp,0,0,0,0,1]),mul(new Float32Array([cr,sr,0,0,-sr,cr,0,0,0,0,1,0,0,0,0,1]),T0(-h)))))}
+ return mul(model(c),mul(T0(h+(c.jit||0)+(c.sq||0)),mul(new Float32Array([1,0,0,0,0,cp,-sp,0,0,sp,cp,0,0,0,0,1]),mul(new Float32Array([cr,sr,0,0,-sr,cr,0,0,0,0,1,0,0,0,0,1]),T0(-h)))))}
 function scene(p,isG,view){gl.uniformMatrix4fv(p.u('model'),false,I);if(isG)gl.uniform1f(p.u('isPlayer'),0);
  for(const ch of chunks){const dx=ch.x-view[0],dz=ch.z-view[1],d=Math.hypot(dx,dz);if(!ch.always&&(d>view[4]||(d>60&&dx*view[2]+dz*view[3]<d*.3-36)))continue;gl.bindVertexArray(ch.g.vao);gl.drawArrays(gl.TRIANGLES,0,ch.g.n)}
  const draw=(g,mat)=>{gl.bindVertexArray(g.vao);gl.uniformMatrix4fv(p.u('model'),false,mat);gl.drawArrays(gl.TRIANGLES,0,g.n)};
@@ -907,7 +913,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000)||.016;acc+=Math.min(.2
  if(CFG.ctl==='wheel'&&wheelLast===null&&wheelRot){wheelRot*=Math.exp(-dt*9);if(Math.abs(wheelRot)<.02)wheelRot=0;turnWheel()}
  engine();
  sirenSound();render(dt);if((hudT+=dt)>.09){hud();hudT=0}requestAnimationFrame(loop)}
-const showBest=()=>$('best').textContent=best?'En iyi tur: '+fmt(best):'';showBest();
+const showBest=()=>$('best').textContent='Zemin: '+MAP.ground+(best?' · En iyi tur: '+fmt(best):'');showBest();
 function markMaps(){[...$('maps').children].forEach((b,i)=>b.classList.toggle('on',i===mapIdx))}
 let loading=false;
 function setMap(i){if(i===mapIdx||loading||!MAPS[i])return;loading=true;mapIdx=i;markMaps();$('result').textContent='Harita yükleniyor…';$('go').disabled=true;
